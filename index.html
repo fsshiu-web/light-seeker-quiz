@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>探光紀錄分析</title>
+<meta name="claude:search" content="科學展覽出口的手機互動測驗原型。觀眾回答四幕情境題、在基地地圖選出最喜歡的三個展品、點亮今天用過的探光招式，最後由博士揭曉他的靈光一閃跟哪位科學家最像。深色科技感介面，主視覺是一道白光穿過稜鏡散成光譜。類似心理測驗或人格測驗。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a playful but precise exit kiosk for a light exhibition, kids and adults
+   IDEA the analysis terminal inside the "light base": it reads your light trace and decodes it
+   PICTURE a white beam entering a prism and fanning into a spectrum; the spectrum is also the progress bar
+   COLOUR deep blue-black ground, white light as the main ink, the seven spectral hues as the only accents
+   TYPE Noto Sans TC 900/700 for titles, Noto Sans TC 400 for text, Space Grotesk for Latin and numerals
+   LAYOUT one phone column: slim progress strip on top, title, picture or choices, one large action button pinned low */
+:root{color-scheme:dark;--bg:#0a0c12;--bg2:#10131c;--panel:#151a26;--line:#283044;--ink:#eef1f7;--mute:#a3acbf;--dim:#6f7891;--sel:#ffffff;--err:#ff8a8a;
+--r:#ff5a5a;--o:#ff9f40;--y:#ffe04d;--g:#59d98e;--c:#4dc3ff;--b:#6b7bff;--v:#a96bff;
+--spec:linear-gradient(90deg,var(--r),var(--o),var(--y),var(--g),var(--c),var(--b),var(--v))}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+.app{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));background:radial-gradient(120% 60% at 50% -10%,#1a2033 0%,var(--bg) 60%)}
+.top{display:flex;align-items:center;gap:12px;height:28px;font-size:13px;color:var(--mute)}
+.top .base{font-weight:500;letter-spacing:.02em}
+.prog{flex:1;display:flex;gap:4px}
+.prog i{flex:1;height:4px;border-radius:2px;background:var(--line);transition:background .4s}
+.prog i.on{background:var(--c)}
+.step{font-family:"Space Grotesk",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scr{display:none;flex:1;flex-direction:column;padding-top:14px}
+.scr.act{display:flex}
+h1{font-weight:900;font-size:clamp(30px,8.4vw,40px);line-height:1.12;letter-spacing:-.01em;margin:6px 0 14px;text-wrap:balance}
+h2{font-weight:700;font-size:clamp(22px,6.2vw,27px);line-height:1.28;margin:4px 0 6px;text-wrap:balance}
+.lead{color:var(--mute);margin:0 0 16px}
+.say{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 16px 14px;margin-bottom:16px}
+.say b{font-weight:700;color:var(--ink)}
+.say p{margin:0 0 8px}.say p:last-child{margin:0}
+.fig{position:relative;height:clamp(190px,52vw,250px);margin:4px -18px 10px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.scan{animation:scan 3.2s ease-in-out infinite}
+@keyframes scan{0%{transform:translateX(0)}50%{transform:translateX(150px)}100%{transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){.scan,.pulse{animation:none}.beat{transition:none}}
+.list{display:grid;gap:10px}
+.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;min-height:56px;padding:14px;border-radius:14px;background:var(--panel);border:1.5px solid var(--line);cursor:pointer;transition:border-color .15s,background .15s}
+.opt:hover{border-color:#3a4561}
+.opt:focus-visible,.btn:focus-visible,.chip:focus-visible,.face:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.opt[aria-pressed=true]{border-color:var(--sel);background:#1d2434}
+.opt .k{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--dim);display:grid;place-items:center;font:700 14px "Space Grotesk",sans-serif;color:var(--mute)}
+.opt[aria-pressed=true] .k{background:var(--sel);border-color:var(--sel);color:var(--bg)}
+.opt .t{font-weight:700;display:block;line-height:1.35}
+.opt .d{display:block;color:var(--mute);font-size:14px;line-height:1.45;margin-top:3px}
+.two .opt{flex-direction:column;gap:6px;min-height:118px}
+.zone{margin-bottom:14px}
+.zone h3{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--mute);margin:0 0 8px}
+.zone h3::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--zc)}
+.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.chip{position:relative;text-align:left;min-height:64px;padding:10px 12px;border-radius:12px;background:var(--panel);border:1.5px solid var(--line);cursor:pointer}
+.chip .n{display:block;font-weight:700;font-size:15px;line-height:1.3}
+.chip .s{display:block;font-size:13px;color:var(--dim);margin-top:2px}
+.chip[data-rank]{border-color:var(--sel);background:#1d2434}
+.chip[data-rank]::after{content:attr(data-rank);position:absolute;top:-9px;right:-7px;width:26px;height:26px;border-radius:50%;background:var(--sel);color:var(--bg);font:700 14px/26px "Space Grotesk",sans-serif;text-align:center}
+.picked{position:sticky;top:0;z-index:2;display:flex;gap:6px;align-items:center;padding:8px 0 10px;background:linear-gradient(var(--bg) 70%,transparent);font-size:14px;color:var(--mute)}
+.slot{flex:1;height:34px;border-radius:10px;border:1.5px dashed var(--line);display:flex;align-items:center;justify-content:center;font-size:13px;padding:0 6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.slot.f{border:1.5px solid var(--sel);color:var(--ink)}
+.faces{display:flex;justify-content:space-between;gap:8px;margin:18px 0 8px}
+.face{flex:1;aspect-ratio:1;max-width:72px;border-radius:50%;background:var(--panel);border:1.5px solid var(--line);display:grid;place-items:center;cursor:pointer;padding:0}
+.face svg{width:70%;height:70%}
+.face[aria-pressed=true]{border-color:var(--sel);background:#1d2434}
+.scale{display:flex;justify-content:space-between;font-size:13px;color:var(--dim)}
+.foot{margin-top:auto;padding-top:18px}
+.err{min-height:20px;color:var(--err);font-size:13px;margin:0 0 6px}
+.btn{width:100%;height:54px;border:0;border-radius:16px;background:var(--sel);color:var(--bg);font-weight:700;font-size:17px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);margin-top:10px}
+.btn:active{transform:translateY(1px)}
+.spec{height:3px;border-radius:2px;background:var(--spec);margin:0 0 18px}
+.load{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px;color:var(--mute)}
+.ring{width:120px;height:120px;border-radius:50%;background:conic-gradient(var(--r),var(--o),var(--y),var(--g),var(--c),var(--b),var(--v),var(--r));-webkit-mask:radial-gradient(circle,transparent 52px,#000 53px);mask:radial-gradient(circle,transparent 52px,#000 53px)}
+.pulse{animation:spin 1.6s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.beat{opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s;margin-bottom:14px}
+.beat.in{opacity:1;transform:none}
+.beat .lb{font-size:13px;color:var(--dim);margin-bottom:6px}
+.who{font-weight:900;font-size:clamp(40px,12vw,56px);line-height:1.05;margin:8px 0 10px;background:var(--spec);-webkit-background-clip:text;background-clip:text;color:transparent}
+mark{background:var(--spec) no-repeat 0 100%/100% 3px;color:var(--ink);font-weight:700;padding-bottom:2px}
+.end{font-size:18px;font-weight:700;line-height:1.5}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tag{padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-size:14px;color:var(--mute)}
+details{margin-top:16px;font-size:13px;color:var(--dim)}
+details summary{cursor:pointer;padding:6px 0}
+details table{width:100%;border-collapse:collapse;margin-top:6px}
+details td{padding:4px 0;border-bottom:1px solid var(--line)}
+details td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--dim);margin-top:10px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top"><span class="base">探光基地</span><div class="prog" id="prog"></div><span class="step" id="stepn"></span></div>
+
+  <section class="scr act" id="s0">
+    <h1>探光紀錄分析</h1>
+    <div class="fig" aria-hidden="true">
+      <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="beam" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient>
+          <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a4766"/><stop offset="1" stop-color="#151a26"/></linearGradient>
+          <linearGradient id="sweep" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        </defs>
+        <g id="rays"></g>
+        <polygon points="0,116 168,116 168,124 0,124" fill="url(#beam)"/>
+        <polygon points="200,58 250,170 150,170" fill="url(#glass)" stroke="#7d8bb0" stroke-width="1.5"/>
+        <polygon points="200,58 250,170 226,170" fill="#0a0c12" opacity=".35"/>
+        <line x1="200" y1="58" x2="150" y2="170" stroke="#dfe6ff" stroke-width="1.5" opacity=".8"/>
+        <rect class="scan" x="236" y="40" width="22" height="170" fill="url(#sweep)" opacity=".7"/>
+      </svg>
+    </div>
+    <div class="say">
+      <p><b>探光者，歡迎回到基地！</b></p>
+      <p>每位探光者今天追到的光都不一樣。系統正在讀取你的探光紀錄……</p>
+      <p>讀取完成後，博士會分析你的光：歷史上哪位科學家的「靈光一閃」，跟你今天的最像？</p>
+    </div>
+    <div class="foot"><button class="btn" data-go="1">開始分析</button></div>
+  </section>
+
+  <section class="scr" id="s1">
+    <h2>警報！一道神祕的光從基地牆縫射進來，在地上投出一個亮點。</h2>
+    <p class="lead">你的第一個反應是？</p>
+    <div class="list" id="a1"></div>
+    <div class="foot"><p class="err" id="e1"></p><button class="btn" data-next="1">下一步</button></div>
+  </section>
+
+  <section class="scr" id="s2">
+    <h2>基地地圖：點出你最喜歡的前三站！</h2>
+    <p class="lead">依照喜歡的順序點，再點一次可以取消。</p>
+    <div class="picked" id="picked"></div>
+    <div id="a2"></div>
+    <div class="foot"><p class="err" id="e2"></p><button class="btn" data-next="2">下一步</button></div>
+  </section>
+
+  <section class="scr" id="s3">
+    <h2>博士要檢查你的探光技能！今天你用過哪幾招？</h2>
+    <p class="lead">全部點起來，可以複選。</p>
+    <div class="list two" id="a3"></div>
+    <div class="foot"><p class="err" id="e3"></p><button class="btn" data-next="3">下一步</button></div>
+  </section>
+
+  <section class="scr" id="s4">
+    <h2>基地收到新的光訊號！你想接哪些任務？</h2>
+    <p class="lead">可以複選。</p>
+    <div class="list" id="a4"></div>
+    <div class="foot"><p class="err" id="e4"></p><button class="btn" data-next="4">下一步</button></div>
+  </section>
+
+  <section class="scr" id="s5">
+    <h2>回到現實之前，幫今天的探光任務打個分數吧！</h2>
+    <div class="faces" id="a5"></div>
+    <div class="scale"><span>不太好玩</span><span>超好玩</span></div>
+    <div class="foot"><p class="err" id="e5"></p><button class="btn" data-next="5">送出，開始分析</button></div>
+  </section>
+
+  <section class="scr" id="s6">
+    <div class="load" id="load"><div class="ring pulse"></div><div>博士正在分析你的光……</div></div>
+    <div id="res" hidden>
+      <div class="spec"></div>
+      <h2>博士分析完成！</h2>
+      <div class="beat" id="b1"></div>
+      <div class="beat" id="b2"></div>
+      <div class="beat" id="b3"></div>
+      <div class="beat" id="b4"></div>
+      <div class="foot">
+        <button class="btn ghost" id="again" hidden>再玩一次</button>
+        <details id="dbg"><summary>計分明細（測試用，正式版不顯示）</summary><table id="dbgt"></table></details>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+{
+const CAT={obs:'觀察',inv:'調查',exp:'探索',con:'建構'};
+const TIE=['con','exp','obs','inv'];
+const A1=[
+  {t:'蹲下來盯著它看',d:'看它有沒有在變',c:'obs'},
+  {t:'拿手擋一半、擋全部',d:'比比看光怎麼變',c:'inv'},
+  {t:'伸手亂揮亂摸',d:'先玩了再說',c:'exp'},
+  {t:'找一面鏡子',d:'想把光引到別的地方',c:'con'}];
+const ZONES=[
+  {n:'探光基地',zc:'#eef1f7',x:[
+    {id:'color',n:'顏色，從哪裡來？',s:'顏色從哪來',c:'exp',a:'換了好幾種色片，看晶圓變色'},
+    {id:'nature',n:'光，還有什麼特性？',s:'光的本質',c:'inv',a:'按了紅、綠、藍，比一比波長'}]},
+  {n:'原光荒野',zc:'#59d98e',x:[
+    {id:'leaf',n:'穿林之光',s:'葉隙光',c:'obs',a:'走進森林，找到空中的光束'},
+    {id:'bench',n:'色光拼圖',s:'桌上光學台',c:'con',a:'擺了稜鏡和鏡子，讓光轉彎'},
+    {id:'pinhole',n:'暗箱裡的森林',s:'針孔成像',c:'inv',a:'一個一個換洞，看影像變清楚'},
+    {id:'tyndall',n:'光的足跡',s:'廷得耳效應',c:'inv',a:'一管一管比，找出看得見的光'},
+    {id:'sky',n:'變色的天空',s:'瑞利散射',c:'inv',a:'把太陽推低又推高'},
+    {id:'wing',n:'變色的蝴蝶',s:'結構色',c:'obs',a:'繞著蝴蝶看，看翅膀變色'},
+    {id:'fish',n:'消失的獵物',s:'折射抓魚',c:'inv',a:'沒打中就調一下角度再試'}]},
+  {n:'盲點捕捉',zc:'#4dc3ff',x:[
+    {id:'maze',n:'鏡子隱身迷宮',s:'鏡面迷宮',c:'obs',a:'在一堆分身裡找出口'},
+    {id:'lens',n:'透鏡斗篷',s:'透鏡隱形',c:'inv',a:'推動透鏡，讓立牌消失'},
+    {id:'grate',n:'身體消失術',s:'光柵隱形',c:'inv',a:'轉動光柵板，把夥伴變不見'}]},
+  {n:'光源追跡',zc:'#a96bff',x:[
+    {id:'fiber',n:'光之畫布',s:'光纖',c:'exp',a:'把光送進光纖，看它從另一端跑出來'},
+    {id:'uv',n:'光譜解碼者',s:'可見光與不可見光',c:'exp',a:'拿色卡找出藏起來的圖案'},
+    {id:'slit',n:'縫越小，光帶越窄？',s:'縫寬繞射',c:'inv',a:'把狹縫變小，看中間的光變寬'},
+    {id:'hue',n:'換個顏色，光帶就變窄？',s:'色光繞射',c:'inv',a:'換了四種顏色，比誰的光最窄'}]}];
+const EX={};ZONES.forEach(z=>z.x.forEach(e=>EX[e.id]=e));
+const A3=[
+  {t:'鷹眼',d:'盯著看，發現別人沒注意到的小地方',c:'obs'},
+  {t:'換個位置看',d:'走到別的角度看，光變得不一樣了',c:'obs'},
+  {t:'比一比',d:'改一個地方，發現「越……越……」',c:'inv'},
+  {t:'再試一次',d:'試了好幾次，終於確定是哪個原因',c:'inv'},
+  {t:'亂玩一通',d:'隨便亂試，試出意想不到的結果',c:'exp'},
+  {t:'新玩法',d:'玩出說明牌上沒寫的玩法',c:'exp'},
+  {t:'排光路',d:'自己排出一條光走的路',c:'con'},
+  {t:'組裝高手',d:'把好幾個東西組在一起，讓光照我想的方向走',c:'con'}];
+const A4=[
+  {t:'破解科技裡的光',d:'手機螢幕、雷射、晶片，怎麼用光做到的？',c:'inv'},
+  {t:'找出生活裡的光',d:'彩虹、夕陽、泡泡上的顏色從哪裡來？',c:'obs'},
+  {t:'動手造光的機器',d:'自己做一台投影機或望遠鏡',c:'con'},
+  {t:'用光變魔術',d:'光影、變色、錯覺，玩出驚奇效果',c:'exp'},
+  {t:'我等博士派任務給我',d:'',c:null}];
+const CLOSE={obs:'你不只是看，你在發現細節。',inv:'你不只是看，你在比。',exp:'你不怕試錯，你在玩出新發現。',con:'你不只是玩，你在動手做。'};
+const SCI={
+  'obs+inv':{n:'阿基米德',h:'東西看一次還不夠，會忍不住[[多看一眼]]；看完還會想：「[[如果換一下]]會怎樣？」',s:'相傳兩千多年前，有個人泡澡時[[多看了一眼]]滿出來的水，想：「[[如果換成]]王冠放進去呢？」然後跳出澡盆大喊：「Eureka！」',e:'你今天腦袋裡的那聲「叮！」，跟他的「Eureka！」是同一種靈光一閃。'},
+  'obs+exp':{n:'弗萊明',h:'別人覺得「[[搞砸了]]」的地方，你反而會[[停下來看]]：這個怪怪的，有意思。',s:'將近一百年前，有個人的培養皿發霉了。別人會說[[搞砸了]]，他卻[[停下來看]]：黴菌旁邊的細菌，怎麼都死光了？這就是盤尼西林。',e:'你今天腦袋裡的那聲「叮！」，跟他停下來看那個發霉培養皿的那一刻，是同一種靈光一閃。'},
+  'obs+con':{n:'萊特兄弟',h:'看到厲害的東西，你會[[盯著研究]]它怎麼做到的，然後想[[自己也做一個]]。',s:'一百多年前，有對兄弟[[盯著]]鳥看，發現鳥轉彎時會扭一下翅膀尖。他們想：「我們[[也做一個]]會扭的翅膀！」後來真的飛上天。',e:'你今天腦袋裡的那聲「叮！」，跟他們看見鳥翅膀扭一下的那一刻，是同一種靈光一閃。',pl:1},
+  'inv+exp':{n:'愛迪生',h:'一個方法[[不行就換下一個]]，再不行再換，[[試到成功]]為止也不覺得累。',s:'一百多年前，有個人做的燈絲一通電就燒斷。[[不行就換下一種]]，試了幾千種，最後烤成炭的竹子[[亮了一千多個小時]]。',e:'你今天腦袋裡的那聲「叮！」，跟他看著竹子燈絲一直亮著的那一刻，是同一種靈光一閃。'},
+  'inv+con':{n:'富蘭克林',h:'心裡有個疑問，你[[不想只聽別人說]]，想[[自己動手做]]個東西來驗證。',s:'相傳兩百多年前，有個人想知道閃電是不是電。他[[不想只用猜的]]，[[自己做了]]一只綁鑰匙的風箏放進雷雨裡，鑰匙冒出了火花！（千萬不要模仿！）',e:'你今天腦袋裡的那聲「叮！」，跟他看見鑰匙冒出火花的那一刻，是同一種靈光一閃。'},
+  'exp+con':{n:'伽利略',h:'拿到新工具，你[[第一件事]]就是拿它[[到處試試看]]，看能發現什麼。',s:'四百多年前，有個人自己做了望遠鏡，[[第一件事]]就是對著夜空[[到處看]]：月亮上竟然有山，木星旁邊還跟著小月亮！',e:'你今天腦袋裡的那聲「叮！」，跟他第一次看見月亮上有山的那一刻，是同一種靈光一閃。'}};
+const hl=t=>esc(t).replace(/\[\[(.+?)\]\]/g,'<mark>$1</mark>');
+const W={a1:2,a2:1,a3:1,a4:1};
+const ST={a1:null,a2:[],a3:[],a4:[],a5:null};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const N=['A','B','C','D','E'];
+
+const prog=$('#prog');prog.innerHTML=Array.from({length:6},()=>'<i></i>').join('');
+const SPEC=['--r','--o','--y','--g','--c','--v'];
+function show(i){
+  document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('act',s.id==='s'+i));
+  prog.querySelectorAll('i').forEach((b,k)=>{b.classList.toggle('on',k<i);b.style.background=k<i?`var(${SPEC[k]})`:''});
+  $('#stepn').textContent=i>0&&i<6?`${i} / 5`:'';
+  window.scrollTo(0,0);
+  if(i===6)analyse();
+}
+function opt(o,k,on,round){return `<button class="opt" type="button" data-k="${k}" aria-pressed="${on}"><span class="k">${round?N[k]:'✓'}</span><span><span class="t">${esc(o.t)}</span>${o.d?`<span class="d">${esc(o.d)}</span>`:''}</span></button>`}
+function r1(){$('#a1').innerHTML=A1.map((o,k)=>opt(o,k,ST.a1===k,true)).join('')}
+function r3(){$('#a3').innerHTML=A3.map((o,k)=>`<button class="opt" type="button" data-k="${k}" aria-pressed="${ST.a3.includes(k)}"><span class="t">${esc(o.t)}</span><span class="d">${esc(o.d)}</span></button>`).join('')}
+function r4(){$('#a4').innerHTML=A4.map((o,k)=>opt(o,k,ST.a4.includes(k),false)).join('')}
+function r2(){
+  $('#a2').innerHTML=ZONES.map(z=>`<div class="zone" style="--zc:${z.zc}"><h3>${esc(z.n)}</h3><div class="chips">${z.x.map(e=>{const r=ST.a2.indexOf(e.id);return `<button class="chip" type="button" data-id="${e.id}"${r>=0?` data-rank="${r+1}"`:''} aria-pressed="${r>=0}"><span class="n">${esc(e.n)}</span><span class="s">${esc(e.s)}</span></button>`}).join('')}</div></div>`).join('');
+  $('#picked').innerHTML=[0,1,2].map(i=>{const e=EX[ST.a2[i]];return `<div class="slot${e?' f':''}">${e?`${i+1}. ${esc(e.s)}`:`第 ${i+1} 名`}</div>`}).join('');
+}
+const FACE=[[38,'M30 70 Q50 56 70 70'],[38,'M32 68 Q50 62 68 68'],[38,'M32 66 L68 66'],[38,'M32 62 Q50 72 68 62'],[36,'M28 58 Q50 80 72 58']];
+function r5(){$('#a5').innerHTML=FACE.map((f,k)=>`<button class="face" type="button" data-k="${k}" aria-pressed="${ST.a5===k}" aria-label="${k+1} 分"><svg viewBox="0 0 100 100"><circle cx="36" cy="${f[0]}" r="5" fill="currentColor"/><circle cx="64" cy="${f[0]}" r="5" fill="currentColor"/><path d="${f[1]}" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg></button>`).join('')}
+function renderAll(){r1();r2();r3();r4();r5()}
+
+$('#a1').addEventListener('click',ev=>{const b=ev.target.closest('.opt');if(!b)return;ST.a1=+b.dataset.k;$('#e1').textContent='';r1()});
+$('#a2').addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(!b)return;const id=b.dataset.id,i=ST.a2.indexOf(id);
+  if(i>=0)ST.a2.splice(i,1);else if(ST.a2.length<3)ST.a2.push(id);else{$('#e2').textContent='已經選滿三站了，先點掉一個再換。';return}
+  $('#e2').textContent='';r2()});
+$('#a3').addEventListener('click',ev=>{const b=ev.target.closest('.opt');if(!b)return;const k=+b.dataset.k,i=ST.a3.indexOf(k);i>=0?ST.a3.splice(i,1):ST.a3.push(k);$('#e3').textContent='';r3()});
+$('#a4').addEventListener('click',ev=>{const b=ev.target.closest('.opt');if(!b)return;const k=+b.dataset.k,i=ST.a4.indexOf(k);
+  i>=0?ST.a4.splice(i,1):ST.a4.push(k);
+  $('#e4').textContent='';r4()});
+$('#a5').addEventListener('click',ev=>{const b=ev.target.closest('.face');if(!b)return;ST.a5=+b.dataset.k;$('#e5').textContent='';r5()});
+
+const NEED={1:()=>ST.a1!==null||'選一個反應再往下走。',2:()=>ST.a2.length===3||`還差 ${3-ST.a2.length} 站，選滿三站再往下走。`,3:()=>ST.a3.length>0||'至少點亮一招。',4:()=>ST.a4.length>0||'至少選一個任務。',5:()=>ST.a5!==null||'點一個表情再送出。'};
+document.addEventListener('click',ev=>{
+  const g=ev.target.closest('[data-go]');if(g){show(+g.dataset.go);return}
+  const n=ev.target.closest('[data-next]');if(!n)return;const i=+n.dataset.next,ok=NEED[i]();
+  if(ok!==true){$('#e'+i).textContent=ok;return}show(i+1)});
+
+function score(){
+  const s={obs:0,inv:0,exp:0,con:0},log=[];
+  const add=(c,v,src)=>{if(!c)return;s[c]+=v;log.push([src,CAT[c],v])};
+  add(A1[ST.a1].c,W.a1,'第一幕：'+A1[ST.a1].t);
+  ST.a2.forEach((id,i)=>add(EX[id].c,W.a2,`第二幕第 ${i+1} 名：${EX[id].s}`));
+  ST.a3.forEach(k=>add(A3[k].c,W.a3,'第三幕：'+A3[k].t));
+  ST.a4.forEach(k=>add(A4[k].c,W.a4,'第四幕：'+A4[k].t));
+  const rank=Object.keys(s).sort((a,b)=>s[b]-s[a]||TIE.indexOf(a)-TIE.indexOf(b));
+  const two=rank.slice(0,2).sort((a,b)=>['obs','inv','exp','con'].indexOf(a)-['obs','inv','exp','con'].indexOf(b));
+  return {s,log,top:rank[0],key:two.join('+'),two};
+}
+let R=null;
+function analyse(){
+  R=score();$('#load').hidden=false;$('#res').hidden=true;
+  const sc=SCI[R.key],e1=EX[ST.a2[0]],e2=EX[ST.a2[1]];
+  $('#b1').innerHTML=`<div class="lb">博士讀完你的探光紀錄了……</div><div class="say"><p>你在「${esc(e1.n)}」${esc(e1.a)}，在「${esc(e2.n)}」${esc(e2.a)}。</p><p><b>${CLOSE[R.top]}</b></p></div>`;
+  $('#b2').innerHTML=`<div class="lb">你是這樣的探光者：</div><div class="say"><p>${hl(sc.h)}</p></div>`;
+  $('#b3').innerHTML=`<div class="lb">很久以前，也有人跟你一樣……</div><div class="say"><p>${hl(sc.s)}</p></div>`;
+  $('#b4').innerHTML=`<div class="lb">${sc.pl?'他們是':'他是'}</div><div class="who">${esc(sc.n)}</div><p class="end">${esc(sc.e)}</p><div class="tags">${R.two.map(c=>`<span class="tag">你的探光技能：${CAT[c]}</span>`).join('')}</div>`;
+  $('#dbgt').innerHTML=R.log.map(l=>`<tr><td>${esc(l[0])}</td><td>${l[1]} +${l[2]}</td></tr>`).join('')+Object.keys(R.s).map(c=>`<tr><td><b>${CAT[c]} 合計</b></td><td><b>${R.s[c]}</b></td></tr>`).join('');
+  ['#b1','#b2','#b3','#b4'].forEach(b=>$(b).classList.remove('in'));
+  $('#again').hidden=true;stop();
+  T.push(setTimeout(()=>{$('#load').hidden=true;$('#res').hidden=false},1600));
+  SHOW_AT.forEach((t,i)=>T.push(setTimeout(()=>{const b=$('#b'+(i+1));b.classList.add('in');b.scrollIntoView({behavior:'smooth',block:'nearest'});if(i===3)$('#again').hidden=false},1600+t)));
+}
+const SHOW_AT=[300,3800,7500,13500];let T=[];
+function stop(){T.forEach(clearTimeout);T=[]}
+$('#again').addEventListener('click',()=>{stop();ST.a1=null;ST.a2=[];ST.a3=[];ST.a4=[];ST.a5=null;renderAll();show(0)});
+
+const rays=$('#rays'),cols=['#ff5a5a','#ff9f40','#ffe04d','#59d98e','#4dc3ff','#6b7bff','#a96bff'];
+rays.innerHTML=cols.map((c,i)=>{const y0=112+i*2.6,y1=30+i*30;return `<polygon points="228,${y0} 400,${y1} 400,${y1+26} 228,${y0+2.6}" fill="${c}" opacity=".85"/>`}).join('');
+renderAll();show(0);
+}
+</script>
+</body>
+</html>
