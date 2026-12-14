@@ -76,6 +76,9 @@ h2{font-weight:700;font-size:clamp(22px,6.2vw,27px);line-height:1.28;margin:4px 
 .btn{width:100%;height:54px;border:0;border-radius:16px;background:var(--sel);color:var(--bg);font-weight:700;font-size:17px;cursor:pointer}
 .btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);margin-top:10px}
 .btn:active{transform:translateY(1px)}
+.nav{display:flex;gap:10px}
+.nav .btn{flex:2}
+.nav .back{flex:1;margin-top:0}
 .spec{height:3px;border-radius:2px;background:var(--spec);margin:0 0 18px}
 .load{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px;color:var(--mute)}
 .ring{width:120px;height:120px;border-radius:50%;background:conic-gradient(var(--r),var(--o),var(--y),var(--g),var(--c),var(--b),var(--v),var(--r));-webkit-mask:radial-gradient(circle,transparent 52px,#000 53px);mask:radial-gradient(circle,transparent 52px,#000 53px)}
@@ -95,6 +98,24 @@ details table{width:100%;border-collapse:collapse;margin-top:6px}
 details td{padding:4px 0;border-bottom:1px solid var(--line)}
 details td:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .note{font-size:13px;color:var(--dim);margin-top:10px}
+.stage{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(24px + env(safe-area-inset-bottom,0px));background:radial-gradient(90% 60% at 55% 30%,#161d2e 0%,var(--bg) 70%)}
+.stage svg{width:min(100%,460px);height:auto;max-height:72vh;overflow:visible}
+#core,#core2{transform-box:fill-box;transform-origin:center}
+.cap{min-height:56px;max-width:340px;margin:0;text-align:center;color:var(--mute);font-size:15px;line-height:1.55;transition:opacity .35s}
+.skip{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:16px;min-height:36px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mute);font-size:13px;cursor:pointer}
+.card{position:relative;margin-top:6px;padding:22px 20px 20px;border-radius:22px;background:linear-gradient(160deg,#182034,#10141f 60%);border:1px solid #2c3550;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:var(--spec)}
+.card .ct{font-size:14px;color:var(--mute);margin-bottom:12px}
+.duo{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.duo span{padding:5px 14px;border-radius:999px;font-weight:700;font-size:15px;color:var(--bg)}
+.duo i{font-style:normal;color:var(--dim)}
+.hab{font-size:17px;line-height:1.55;margin:0 0 16px}
+.hab b{font-weight:900}
+.card .lb{font-size:13px;color:var(--dim);margin:0 0 2px}
+.card .who{margin:2px 0 10px}
+.st{color:var(--mute);font-size:15px;line-height:1.6;margin:0 0 16px}
+.sign{border:1px solid #3a4561;border-radius:16px;padding:14px 16px;background:#0c1019}
+.sign p{margin:4px 0 0;font-size:18px;font-weight:700;line-height:1.55}
 </style>
 </head>
 <body>
@@ -127,52 +148,74 @@ details td:last-child{text-align:right;font-variant-numeric:tabular-nums}
   </section>
 
   <section class="scr" id="s1">
-    <h2>警報！一道神祕的光從基地牆縫射進來，在地上投出一個亮點。</h2>
+    <p class="lead" style="margin-bottom:8px">分析之前，博士想先認識平常的你。先不管今天的展品，想像一下：</p>
+    <h2>你在家裡，一道光從窗簾縫照進來，在地上投出一個小亮點。</h2>
     <p class="lead">你的第一個反應是？</p>
     <div class="list" id="a1"></div>
-    <div class="foot"><p class="err" id="e1"></p><button class="btn" data-next="1">下一步</button></div>
+    <div class="foot"><p class="err" id="e1"></p><div class="nav"><button class="btn ghost back" type="button" data-back="1">上一步</button><button class="btn" data-next="1">下一步</button></div></div>
   </section>
 
   <section class="scr" id="s2">
-    <h2>基地地圖：點出你最喜歡的前三站！</h2>
+    <p class="lead" style="margin-bottom:8px">認識平常的你了！現在回到今天，你在基地裡走過好多站。</p>
+    <h2>今天的展品裡，你最喜歡哪三站？</h2>
     <p class="lead">依照喜歡的順序點，再點一次可以取消。</p>
     <div class="picked" id="picked"></div>
     <div id="a2"></div>
-    <div class="foot"><p class="err" id="e2"></p><button class="btn" data-next="2">下一步</button></div>
+    <div class="foot"><p class="err" id="e2"></p><div class="nav"><button class="btn ghost back" type="button" data-back="2">上一步</button><button class="btn" data-next="2">下一步</button></div></div>
   </section>
 
   <section class="scr" id="s3">
-    <h2>博士要檢查你的探光技能！今天你用過哪幾招？</h2>
+    <p class="lead" style="margin-bottom:8px">在這些展品前，你一定用了不少方法來探光。</p>
+    <h2>博士想知道：今天你用過哪幾招？</h2>
     <p class="lead">全部點起來，可以複選。</p>
     <div class="list two" id="a3"></div>
-    <div class="foot"><p class="err" id="e3"></p><button class="btn" data-next="3">下一步</button></div>
+    <div class="foot"><p class="err" id="e3"></p><div class="nav"><button class="btn ghost back" type="button" data-back="3">上一步</button><button class="btn" data-next="3">下一步</button></div></div>
   </section>
 
   <section class="scr" id="s4">
-    <h2>基地收到新的光訊號！你想接哪些任務？</h2>
+    <p class="lead" style="margin-bottom:8px">今天的探光紀錄收齊了！最後，博士想聽聽你對下一次的期待。</p>
+    <h2>基地收到新的光訊號！未來的探光任務，你想接哪些？</h2>
     <p class="lead">可以複選。</p>
     <div class="list" id="a4"></div>
-    <div class="foot"><p class="err" id="e4"></p><button class="btn" data-next="4">下一步</button></div>
+    <div class="foot"><p class="err" id="e4"></p><div class="nav"><button class="btn ghost back" type="button" data-back="4">上一步</button><button class="btn" data-next="4">下一步</button></div></div>
   </section>
 
   <section class="scr" id="s5">
-    <h2>回到現實之前，幫今天的探光任務打個分數吧！</h2>
+    <p class="lead" style="margin-bottom:8px">博士馬上就要開始分析了。在那之前——</p>
+    <h2>幫今天的探光任務打個分數吧！</h2>
     <div class="faces" id="a5"></div>
     <div class="scale"><span>不太好玩</span><span>超好玩</span></div>
-    <div class="foot"><p class="err" id="e5"></p><button class="btn" data-next="5">送出，開始分析</button></div>
+    <div class="foot"><p class="err" id="e5"></p><div class="nav"><button class="btn ghost back" type="button" data-back="5">上一步</button><button class="btn" data-next="5">送出，開始分析</button></div></div>
   </section>
 
   <section class="scr" id="s6">
-    <div class="load" id="load"><div class="ring pulse"></div><div>博士正在分析你的光……</div></div>
+    <div class="stage" id="stage" hidden>
+      <button class="skip" type="button" id="skip">跳過</button>
+      <svg id="fx" viewBox="0 0 360 470" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <defs>
+          <radialGradient id="glow"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#fff" stop-opacity=".95"/><stop offset=".6" stop-color="#dfe8ff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+          <linearGradient id="scanG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4dc3ff" stop-opacity="0"/><stop offset=".85" stop-color="#4dc3ff" stop-opacity=".35"/><stop offset="1" stop-color="#d6f1ff"/></linearGradient>
+          <linearGradient id="headFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f2740"/><stop offset="1" stop-color="#0d111b"/></linearGradient>
+          <clipPath id="headClip"><path id="headPath" d="M118 400C116 360 98 340 96 300C90 220 128 160 198 158C258 156 290 200 288 248C287 260 290 268 298 282L310 306C312 312 306 314 298 314C300 322 298 326 294 330C298 336 296 340 290 342C292 352 288 362 276 364C260 366 250 366 244 372L242 400Z"/></clipPath>
+        </defs>
+        <g id="head" opacity="0">
+          <use href="#headPath" fill="url(#headFill)" stroke="#5b6a8f" stroke-width="1.5"/>
+          <g id="brain" fill="none" stroke="#4dc3ff" stroke-width="1.6" stroke-linecap="round" opacity=".2" transform="translate(-12,20)">
+            <path d="M135 222C126 196 146 168 176 168C188 152 222 152 232 168C258 164 276 186 268 208C280 226 266 250 244 246C234 262 204 264 194 252C174 262 144 256 146 240C134 238 130 230 135 222Z"/>
+            <path d="M160 196C170 186 186 190 190 202M200 180C210 192 226 190 232 200M152 226C166 220 178 232 192 226M206 216C220 210 238 222 246 214M178 244C190 236 206 246 218 238"/>
+          </g>
+          <g clip-path="url(#headClip)"><rect id="scan" x="80" y="96" width="240" height="62" fill="url(#scanG)"/></g>
+        </g>
+        <g id="streams" fill="none" stroke-width="3.2" stroke-linecap="round"></g>
+        <circle id="core" cx="196" cy="76" r="64" fill="url(#glow)" opacity="0"/>
+        <g id="sparks"></g>
+      </svg>
+      <p class="cap" id="cap"></p>
+    </div>
     <div id="res" hidden>
-      <div class="spec"></div>
-      <h2>博士分析完成！</h2>
-      <div class="beat" id="b1"></div>
-      <div class="beat" id="b2"></div>
-      <div class="beat" id="b3"></div>
-      <div class="beat" id="b4"></div>
+      <div class="card" id="card"></div>
       <div class="foot">
-        <button class="btn ghost" id="again" hidden>再玩一次</button>
+        <button class="btn ghost" id="again">再玩一次</button>
         <details id="dbg"><summary>計分明細（測試用，正式版不顯示）</summary><table id="dbgt"></table></details>
       </div>
     </div>
@@ -227,13 +270,13 @@ const A4=[
   {t:'我等博士派任務給我',d:'',c:null}];
 const CLOSE={obs:'你不只是看，你在發現細節。',inv:'你不只是看，你在比。',exp:'你不怕試錯，你在玩出新發現。',con:'你不只是玩，你在動手做。'};
 const SCI={
-  'obs+inv':{n:'阿基米德',h:'東西看一次還不夠，會忍不住[[多看一眼]]；看完還會想：「[[如果換一下]]會怎樣？」',s:'相傳兩千多年前，有個人泡澡時[[多看了一眼]]滿出來的水，想：「[[如果換成]]王冠放進去呢？」然後跳出澡盆大喊：「Eureka！」',e:'你今天腦袋裡的那聲「叮！」，跟他的「Eureka！」是同一種靈光一閃。'},
-  'obs+exp':{n:'弗萊明',h:'別人覺得「[[搞砸了]]」的地方，你反而會[[停下來看]]：這個怪怪的，有意思。',s:'將近一百年前，有個人的培養皿發霉了。別人會說[[搞砸了]]，他卻[[停下來看]]：黴菌旁邊的細菌，怎麼都死光了？這就是盤尼西林。',e:'你今天腦袋裡的那聲「叮！」，跟他停下來看那個發霉培養皿的那一刻，是同一種靈光一閃。'},
-  'obs+con':{n:'萊特兄弟',h:'看到厲害的東西，你會[[盯著研究]]它怎麼做到的，然後想[[自己也做一個]]。',s:'一百多年前，有對兄弟[[盯著]]鳥看，發現鳥轉彎時會扭一下翅膀尖。他們想：「我們[[也做一個]]會扭的翅膀！」後來真的飛上天。',e:'你今天腦袋裡的那聲「叮！」，跟他們看見鳥翅膀扭一下的那一刻，是同一種靈光一閃。',pl:1},
-  'inv+exp':{n:'愛迪生',h:'一個方法[[不行就換下一個]]，再不行再換，[[試到成功]]為止也不覺得累。',s:'一百多年前，有個人做的燈絲一通電就燒斷。[[不行就換下一種]]，試了幾千種，最後烤成炭的竹子[[亮了一千多個小時]]。',e:'你今天腦袋裡的那聲「叮！」，跟他看著竹子燈絲一直亮著的那一刻，是同一種靈光一閃。'},
-  'inv+con':{n:'富蘭克林',h:'心裡有個疑問，你[[不想只聽別人說]]，想[[自己動手做]]個東西來驗證。',s:'相傳兩百多年前，有個人想知道閃電是不是電。他[[不想只用猜的]]，[[自己做了]]一只綁鑰匙的風箏放進雷雨裡，鑰匙冒出了火花！（千萬不要模仿！）',e:'你今天腦袋裡的那聲「叮！」，跟他看見鑰匙冒出火花的那一刻，是同一種靈光一閃。'},
-  'exp+con':{n:'伽利略',h:'拿到新工具，你[[第一件事]]就是拿它[[到處試試看]]，看能發現什麼。',s:'四百多年前，有個人自己做了望遠鏡，[[第一件事]]就是對著夜空[[到處看]]：月亮上竟然有山，木星旁邊還跟著小月亮！',e:'你今天腦袋裡的那聲「叮！」，跟他第一次看見月亮上有山的那一刻，是同一種靈光一閃。'}};
-const hl=t=>esc(t).replace(/\[\[(.+?)\]\]/g,'<mark>$1</mark>');
+  'obs+inv':{n:'阿基米德',hab:'看出哪裡不一樣，就想問為什麼',st:'相傳他多看了一眼滿出來的洗澡水，想出不弄壞王冠也能驗出真假的方法，開心得大喊：「Eureka！」',sign:'你今天多看了好幾眼，對吧？我當年也是多看了一眼洗澡水。別停下來，你看見的光會帶你找到答案。'},
+  'obs+exp':{n:'弗萊明',hab:'別人喊搞砸了，自己卻覺得有意思',st:'他沒丟掉發霉的培養皿，停下來多看了一眼，因此發現了救了無數人的盤尼西林。',sign:'你今天遇到怪怪的結果時，沒有直接跳過。我也是，盤尼西林就藏在一個搞砸的盤子裡。下次覺得不對勁，記得再看一眼。'},
+  'obs+con':{n:'萊特兄弟',pl:1,hab:'看到厲害的東西，就想自己做一個',st:'他們盯著鳥轉彎時扭動的翅膀尖，自己動手做出會扭的翅膀，飛上了天。',sign:'你今天盯著光研究它怎麼走。我們也是這樣盯著鳥看，才做出翅膀。下次，換你做出讓光照你想的方向走的東西。'},
+  'inv+exp':{n:'愛迪生',hab:'這招不行就換一招，不成功不罷休',st:'燈絲一通電就燒斷，他換了幾千種材料，終於讓燈泡亮了一千多個小時。',sign:'你今天試了好幾次才成功吧？我也失敗了幾千次，才讓燈亮起來。你的光，會在你再試一次的時候亮起來。'},
+  'inv+con':{n:'富蘭克林',hab:'沒親手試過，就不輕易相信',st:'相傳他想知道閃電是不是電，自己做了一只綁鑰匙的風箏放進雷雨裡，鑰匙冒出了火花。（千萬不要模仿！）',sign:'你今天有疑問時，選擇自己動手試。我也是這樣認識閃電的。保持這份好奇，你會照亮更多問題。'},
+  'exp+con':{n:'伽利略',hab:'拿到新東西，就想改造成自己的玩法',st:'他自己做了望遠鏡，第一件事就是對著夜空到處看，發現月亮上竟然有山。',sign:'你今天一拿到新東西就到處試。我也是這樣，把望遠鏡對準了夜空。繼續試，你會看見別人沒看過的光。'}};
+const CC={obs:'#4dc3ff',inv:'#ffe04d',exp:'#ff9f40',con:'#a96bff'};
 const W={a1:2,a2:1,a3:1,a4:1};
 const ST={a1:null,a2:[],a3:[],a4:[],a5:null};
 const $=s=>document.querySelector(s);
@@ -274,6 +317,7 @@ $('#a5').addEventListener('click',ev=>{const b=ev.target.closest('.face');if(!b)
 const NEED={1:()=>ST.a1!==null||'選一個反應再往下走。',2:()=>ST.a2.length===3||`還差 ${3-ST.a2.length} 站，選滿三站再往下走。`,3:()=>ST.a3.length>0||'至少點亮一招。',4:()=>ST.a4.length>0||'至少選一個任務。',5:()=>ST.a5!==null||'點一個表情再送出。'};
 document.addEventListener('click',ev=>{
   const g=ev.target.closest('[data-go]');if(g){show(+g.dataset.go);return}
+  const bk=ev.target.closest('[data-back]');if(bk){show(+bk.dataset.back-1);return}
   const n=ev.target.closest('[data-next]');if(!n)return;const i=+n.dataset.next,ok=NEED[i]();
   if(ok!==true){$('#e'+i).textContent=ok;return}show(i+1)});
 
@@ -288,23 +332,77 @@ function score(){
   const two=rank.slice(0,2).sort((a,b)=>['obs','inv','exp','con'].indexOf(a)-['obs','inv','exp','con'].indexOf(b));
   return {s,log,top:rank[0],key:two.join('+'),two};
 }
-let R=null;
-function analyse(){
-  R=score();$('#load').hidden=false;$('#res').hidden=true;
-  const sc=SCI[R.key],e1=EX[ST.a2[0]],e2=EX[ST.a2[1]];
-  $('#b1').innerHTML=`<div class="lb">博士讀完你的探光紀錄了……</div><div class="say"><p>你在「${esc(e1.n)}」${esc(e1.a)}，在「${esc(e2.n)}」${esc(e2.a)}。</p><p><b>${CLOSE[R.top]}</b></p></div>`;
-  $('#b2').innerHTML=`<div class="lb">你是這樣的探光者：</div><div class="say"><p>${hl(sc.h)}</p></div>`;
-  $('#b3').innerHTML=`<div class="lb">很久以前，也有人跟你一樣……</div><div class="say"><p>${hl(sc.s)}</p></div>`;
-  $('#b4').innerHTML=`<div class="lb">${sc.pl?'他們是':'他是'}</div><div class="who">${esc(sc.n)}</div><p class="end">${esc(sc.e)}</p><div class="tags">${R.two.map(c=>`<span class="tag">你的探光技能：${CAT[c]}</span>`).join('')}</div>`;
-  $('#dbgt').innerHTML=R.log.map(l=>`<tr><td>${esc(l[0])}</td><td>${l[1]} +${l[2]}</td></tr>`).join('')+Object.keys(R.s).map(c=>`<tr><td><b>${CAT[c]} 合計</b></td><td><b>${R.s[c]}</b></td></tr>`).join('');
-  ['#b1','#b2','#b3','#b4'].forEach(b=>$(b).classList.remove('in'));
-  $('#again').hidden=true;stop();
-  T.push(setTimeout(()=>{$('#load').hidden=true;$('#res').hidden=false},1600));
-  SHOW_AT.forEach((t,i)=>T.push(setTimeout(()=>{const b=$('#b'+(i+1));b.classList.add('in');b.scrollIntoView({behavior:'smooth',block:'nearest'});if(i===3)$('#again').hidden=false},1600+t)));
+let R=null,T=[];
+function stop(){T.forEach(clearTimeout);T=[];document.getElementById('fx').getAnimations({subtree:true}).forEach(x=>x.cancel())}
+const NS='http://www.w3.org/2000/svg',C={x:196,y:76},RAIN=['#ff5a5a','#ff9f40','#ffe04d','#59d98e','#4dc3ff','#6b7bff','#a96bff'];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function cap(t){const c=$('#cap');c.style.opacity=0;T.push(setTimeout(()=>{c.textContent=t;c.style.opacity=1},300))}
+function card(){
+  const sc=SCI[R.key];
+  $('#card').innerHTML=`<div class="ct">博士分析完你這趟的探光紀錄了</div>
+  <p class="hab">你是「<b>${esc(sc.hab)}</b>」的探光者。</p>
+  <div class="lb">跟你同一種靈光一閃的是</div>
+  <div class="who">${esc(sc.n)}</div>
+  <p class="st">${esc(sc.st)}</p>
+  <div class="sign"><div class="lb">如果${esc(sc.n)}遇見你，${sc.pl?'他們':'他'}可能會說：</div><p>「${esc(sc.sign)}」</p></div>`;
 }
-const SHOW_AT=[300,3800,7500,13500];let T=[];
-function stop(){T.forEach(clearTimeout);T=[]}
-$('#again').addEventListener('click',()=>{stop();ST.a1=null;ST.a2=[];ST.a3=[];ST.a4=[];ST.a5=null;renderAll();show(0)});
+function finish(){
+  stop();$('#stage').hidden=true;$('#res').hidden=false;window.scrollTo(0,0);
+  if(!RM)$('#card').animate([{opacity:0,transform:'scale(.94)'},{opacity:1,transform:'none'}],{duration:700,easing:'cubic-bezier(.2,.8,.2,1)'});
+}
+function streams(){
+  const g=$('#streams');g.innerHTML='';
+  const starts=[[140,196],[156,180],[176,172],[196,170],[216,174],[236,182],[252,198]];
+  starts.forEach(([x,y],i)=>{for(const w of [0,1]){
+    const p=document.createElementNS(NS,'path'),k=(x-C.x);
+    p.setAttribute('d',`M${x} ${y}C${x+k*.9} ${y-60} ${C.x+k*.7} ${C.y+60} ${C.x} ${C.y}`);
+    p.setAttribute('pathLength','1');p.setAttribute('stroke',RAIN[i]);p.setAttribute('stroke-dasharray','.34 1.6');p.setAttribute('stroke-dashoffset','.34');
+    g.appendChild(p);
+    p.animate([{strokeDashoffset:'.34'},{strokeDashoffset:'-1.02'}],{duration:1050,delay:i*70+w*420,easing:'cubic-bezier(.5,0,.8,.6)',fill:'forwards'});
+  }});
+}
+function burst(){
+  $('#streams').innerHTML='';
+  const g=$('#sparks');g.innerHTML='';let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+  const flash=document.createElementNS(NS,'circle');flash.setAttribute('cx',C.x);flash.setAttribute('cy',C.y);flash.setAttribute('r','260');flash.setAttribute('fill','url(#glow)');g.appendChild(flash);
+  flash.animate([{opacity:.9},{opacity:0}],{duration:600,easing:'ease-out',fill:'forwards'});
+  for(let i=0;i<84;i++){
+    const a=i/84*Math.PI*2+rnd()*.15,d=(i%3?150:95)+rnd()*120,col=i%4===0?'#ffffff':RAIN[i%7],dx=Math.cos(a),dy=Math.sin(a);
+    let el;
+    if(i%3){el=document.createElementNS(NS,'line');el.setAttribute('x1',C.x);el.setAttribute('y1',C.y);el.setAttribute('x2',C.x-dx*18);el.setAttribute('y2',C.y-dy*18);el.setAttribute('stroke',col);el.setAttribute('stroke-width','3');el.setAttribute('stroke-linecap','round')}
+    else{el=document.createElementNS(NS,'circle');el.setAttribute('cx',C.x);el.setAttribute('cy',C.y);el.setAttribute('r','4');el.setAttribute('fill',col)}
+    g.appendChild(el);
+    el.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${dx*d*.85}px,${dy*d*.85}px)`,opacity:1,offset:.55},{transform:`translate(${dx*d}px,${dy*d+55}px)`,opacity:0}],{duration:1500+rnd()*600,delay:i%3?0:160,easing:'cubic-bezier(.12,.8,.3,1)',fill:'forwards'});
+  }
+  const ring=document.createElementNS(NS,'circle');ring.setAttribute('cx',C.x);ring.setAttribute('cy',C.y);ring.setAttribute('r','30');ring.setAttribute('fill','none');ring.setAttribute('stroke','#fff');ring.setAttribute('stroke-width','3');ring.style.transformBox='fill-box';ring.style.transformOrigin='center';g.appendChild(ring);
+  ring.animate([{transform:'scale(.3)',opacity:.9},{transform:'scale(7)',opacity:0}],{duration:1000,easing:'cubic-bezier(.1,.7,.3,1)',fill:'forwards'});
+}
+function analyse(){
+  R=score();stop();card();
+  $('#dbgt').innerHTML=R.log.map(l=>`<tr><td>${esc(l[0])}</td><td>${l[1]} +${l[2]}</td></tr>`).join('')+Object.keys(R.s).map(c=>`<tr><td><b>${CAT[c]} 合計</b></td><td><b>${R.s[c]}</b></td></tr>`).join('');
+  $('#res').hidden=true;$('#stage').hidden=false;
+  const e1=EX[ST.a2[0]],e2=EX[ST.a2[1]],head=$('#head'),core=$('#core');
+  $('#streams').innerHTML='';$('#sparks').innerHTML='';core.setAttribute('opacity','0');head.setAttribute('opacity','0');
+  if(RM){cap('博士分析完成！');T.push(setTimeout(finish,900));return}
+  const at=(ms,f)=>T.push(setTimeout(f,ms));
+  head.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:700,fill:'forwards',easing:'ease-out'});
+  cap('博士正在掃描你的探光紀錄……');
+  at(500,()=>{$('#scan').animate([{transform:'translateY(0)'},{transform:'translateY(300px)'},{transform:'translateY(60px)'}],{duration:2300,easing:'ease-in-out',fill:'forwards'});
+    $('#brain').animate([{opacity:.2,stroke:'#4dc3ff'},{opacity:1,stroke:'#bfeaff'}],{duration:2000,fill:'forwards'})});
+  at(1300,()=>cap(`你在「${e1.n}」${e1.a}……`));
+  at(2500,()=>cap(`在「${e2.n}」${e2.a}……`));
+  at(3000,streams);
+  at(3700,()=>{cap('找到了！你的靈光正在匯聚……');
+    core.setAttribute('opacity','1');
+    core.animate([{transform:'scale(0)'},{transform:'scale(.12)',offset:.25},{transform:'scale(1)'}],{duration:1700,easing:'ease-in',fill:'forwards'});
+    $('#scan').animate([{opacity:1},{opacity:0}],{duration:400,fill:'forwards'});
+    head.animate([{opacity:1},{opacity:.12}],{duration:1500,delay:300,fill:'forwards'})});
+  at(5450,()=>{core.animate([{transform:'scale(1)',opacity:1},{transform:'scale(1.9)',opacity:0}],{duration:520,easing:'ease-out',fill:'forwards'});
+    head.animate([{opacity:.12},{opacity:0}],{duration:300,fill:'forwards'});$('#cap').style.opacity=0;burst()});
+  at(7500,finish);
+}
+$('#skip').addEventListener('click',finish);
+$('#again').addEventListener('click',()=>{stop();$('#stage').hidden=true;ST.a1=null;ST.a2=[];ST.a3=[];ST.a4=[];ST.a5=null;renderAll();show(0)});
 
 const rays=$('#rays'),cols=['#ff5a5a','#ff9f40','#ffe04d','#59d98e','#4dc3ff','#6b7bff','#a96bff'];
 rays.innerHTML=cols.map((c,i)=>{const y0=112+i*2.6,y1=30+i*30;return `<polygon points="228,${y0} 400,${y1} 400,${y1+26} 228,${y0+2.6}" fill="${c}" opacity=".85"/>`}).join('');
